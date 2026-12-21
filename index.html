@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot — RAG Document Q&amp;A</title>
+<meta name="description" content="A premium chat interface over a TF-IDF retrieval engine. Works standalone on GitHub Pages or with the FastAPI backend.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◆</text></svg>">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Conversation history">
+    <div class="brand"><span class="logo">◆</span><div><strong>Chatbot</strong><small>RAG · TF-IDF · cited answers</small></div></div>
+    <button class="new-chat" id="newChat">＋ New conversation</button>
+    <nav class="history" id="history" aria-label="Past conversations"></nav>
+    <div class="side-foot">
+      <span class="dot" id="modeDot"></span><span id="modeLabel">Demo engine (offline)</span>
+      <button class="ghost" id="exportBtn" title="Download this conversation as Markdown">Export</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn" aria-label="Toggle history">☰</button>
+      <h1 id="chatTitle">New conversation</h1>
+      <button class="ghost" id="clearBtn">Clear</button>
+    </header>
+
+    <section class="messages" id="messages" aria-live="polite"></section>
+
+    <section class="composer-wrap">
+      <div class="suggestions" id="suggestions"></div>
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="Ask about the knowledge base…  (Enter to send, Shift+Enter for a new line)" aria-label="Message"></textarea>
+        <button type="submit" id="sendBtn" aria-label="Send">↑</button>
+      </form>
+      <p class="hint">Answers are retrieved and cited from the local knowledge base. Nothing leaves your browser in demo mode.</p>
+    </section>
+  </main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
