@@ -92,3 +92,17 @@ The demo engine answers immediately; no build step, no secrets.
 ## License
 
 [MIT](LICENSE) © Ahmed Farag
+
+
+## Understands any reply — and acts
+
+Arabic dialect, Arabizi, typos (fuzzy matching), synonyms and context
+follow-ups ("و بكام؟", "tell me more", "open it") are understood in both
+the browser demo (`assets/engine.js`) and the backend
+(`backend/intents.py`), with clarifying questions instead of dead ends.
+
+Commands actually **do** things: `open github` / `افتح الأوتيل`,
+`compose email` / `اكتب إيميل`, `copy email`, `download CV`,
+`احسب 15*40`, `what time is it`, `search projects game`,
+`dark mode` / `الوضع النهاري`, `clear chat`, `export chat`,
+`اتكلم عربي` / `speak english`.
