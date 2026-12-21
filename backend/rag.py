@@ -12,7 +12,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
-_TOKEN = re.compile(r"[a-z0-9][a-z0-9_+\-.]*", re.I)
+_TOKEN = re.compile(r"[a-z0-9][a-z0-9_+\-.]*|[\u0600-\u06ff]+", re.I)
 STOPWORDS = frozenset(
     "a an the is are was were be been being to of in on for with and or "
     "what how why when where who which can you i me my we our it this that "
@@ -21,7 +21,8 @@ STOPWORDS = frozenset(
 
 
 def tokenize(text: str) -> list[str]:
-    return [t.lower() for t in _TOKEN.findall(text or "") if t.lower() not in STOPWORDS and len(t) > 1]
+    from .intents import normalize  # Arabic-aware normalisation, shared with intents
+    return [t for t in _TOKEN.findall(normalize(text)) if t not in STOPWORDS and len(t) > 1]
 
 
 def chunk_text(text: str, max_chars: int = 700, overlap: int = 120) -> list[str]:
