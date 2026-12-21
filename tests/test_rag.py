@@ -49,7 +49,7 @@ def test_service_answers_with_citations():
 
 def test_service_refuses_to_hallucinate():
     result = ChatService().answer("What is the capital of Atlantis under the ocean?")
-    assert "will not guess" in result["answer"]
+    assert result["intent"] == "clarify"  # asks instead of guessing
 
 
 def test_service_greeting_and_empty():
