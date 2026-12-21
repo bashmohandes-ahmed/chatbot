@@ -57,7 +57,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
         for token in result["answer"].split(" "):
             yield f"data: {json.dumps({'token': token + ' '})}\n\n"
             await asyncio.sleep(0.012)
-        yield f"data: {json.dumps({'done': True, 'sources': result['sources'], 'mode': result['mode'], 'confidence': result['confidence']})}\n\n"
+        yield f"data: {json.dumps({'done': True, 'sources': result['sources'], 'mode': result['mode'], 'confidence': result['confidence'], 'intent': result.get('intent'), 'action': result.get('action')})}\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream")
 
