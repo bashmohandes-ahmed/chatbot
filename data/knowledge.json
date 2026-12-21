@@ -1,1 +1,164 @@
-[{"id":"about","source":"README","tags":["chatbot","rag","tf-idf","fastapi"],"text":"This chatbot answers questions from a local knowledge base using TF-IDF retrieval-augmented generation. It needs no external API key: documents are chunked, indexed with TF-IDF, and the most relevant passages are retrieved by cosine similarity and cited in the answer. An optional LLM can be enabled with environment variables to rephrase retrieved passages.","title":"About this chatbot"},{"id":"architecture","source":"docs/architecture.md","tags":["architecture","backend","frontend","streaming"],"text":"The system has three layers. The frontend is a dependency-free HTML, CSS and JavaScript chat interface with streaming typing, markdown-lite rendering, suggested prompts and a conversation history sidebar. The backend is a FastAPI service exposing health, chat, streaming chat, search and document-ingestion endpoints. The retrieval layer is a pure-Python TF-IDF index, so the whole stack runs with no ML dependencies and the static frontend also works alone on GitHub Pages with an embedded JavaScript knowledge engine.","title":"Architecture"},{"id":"add-docs","source":"README","tags":["documents","ingest","upload","knowledge"],"text":"Add knowledge two ways. Edit data/knowledge.json and restart the backend, or POST a document with id, title and text to the /api/documents endpoint and it is chunked and indexed immediately. Long documents are split into overlapping chunks so retrieval stays precise. Keep each document focused on one topic and give it descriptive tags for better matching.","title":"Adding your own documents"},{"id":"llm","source":"README","tags":["llm","openai","api key","env"],"text":"LLM mode is optional and off by default. Set LLM_API_KEY, LLM_BASE_URL and LLM_MODEL in the environment to have an OpenAI-compatible model compose the final answer from retrieved passages. Without those variables the chatbot answers extractively from the knowledge base, which is free, private and works offline.","title":"Optional LLM mode"},{"id":"deploy","source":"README","tags":["deploy","docker","github pages","hosting"],"text":"Deploy the frontend alone to GitHub Pages for a zero-cost demo with the built-in JavaScript knowledge engine, or run the full stack with Docker: docker build and docker run expose the FastAPI backend and serve the frontend from the same origin. Locally, uvicorn backend.app:app --reload starts everything on port 8000.","title":"Deployment"},{"id":"privacy","source":"README","tags":["privacy","security","offline"],"text":"In default mode nothing leaves the machine: retrieval and answer composition happen locally, conversation history is stored only in the browser local storage, and no tracking or analytics is included. User input is escaped before markdown rendering to prevent HTML injection.","title":"Privacy and safety"},{"id":"ahmed","source":"profile","tags":["ahmed","author","engineer","telecom","cloud"],"text":"Ahmed Farag is a Computer and Telecommunication Engineering student working across telecom, cloud, software and AI. His projects span distributed systems, payment ledgers, observability platforms and developer tooling, with a focus on production-grade engineering practices: tests, documentation, CI and clean architecture.","title":"About the author"},{"id":"limits","source":"README","tags":["limitations","accuracy"],"text":"Extractive TF-IDF answering is transparent and cited, but it cannot reason beyond the knowledge base. If retrieval confidence is low the chatbot says so instead of hallucinating, and suggests rephrasing or adding a document on the topic. Enabling the optional LLM improves fluency while keeping answers grounded in retrieved passages.","title":"Limitations"}]
+[
+ {
+  "id": "about",
+  "source": "README",
+  "tags": [
+   "chatbot",
+   "rag",
+   "tf-idf",
+   "fastapi"
+  ],
+  "text": "This chatbot answers questions from a local knowledge base using TF-IDF retrieval-augmented generation. It needs no external API key: documents are chunked, indexed with TF-IDF, and the most relevant passages are retrieved by cosine similarity and cited in the answer. An optional LLM can be enabled with environment variables to rephrase retrieved passages.",
+  "title": "About this chatbot"
+ },
+ {
+  "id": "architecture",
+  "source": "docs/architecture.md",
+  "tags": [
+   "architecture",
+   "backend",
+   "frontend",
+   "streaming"
+  ],
+  "text": "The system has three layers. The frontend is a dependency-free HTML, CSS and JavaScript chat interface with streaming typing, markdown-lite rendering, suggested prompts and a conversation history sidebar. The backend is a FastAPI service exposing health, chat, streaming chat, search and document-ingestion endpoints. The retrieval layer is a pure-Python TF-IDF index, so the whole stack runs with no ML dependencies and the static frontend also works alone on GitHub Pages with an embedded JavaScript knowledge engine.",
+  "title": "Architecture"
+ },
+ {
+  "id": "add-docs",
+  "source": "README",
+  "tags": [
+   "documents",
+   "ingest",
+   "upload",
+   "knowledge"
+  ],
+  "text": "Add knowledge two ways. Edit data/knowledge.json and restart the backend, or POST a document with id, title and text to the /api/documents endpoint and it is chunked and indexed immediately. Long documents are split into overlapping chunks so retrieval stays precise. Keep each document focused on one topic and give it descriptive tags for better matching.",
+  "title": "Adding your own documents"
+ },
+ {
+  "id": "llm",
+  "source": "README",
+  "tags": [
+   "llm",
+   "openai",
+   "api key",
+   "env"
+  ],
+  "text": "LLM mode is optional and off by default. Set LLM_API_KEY, LLM_BASE_URL and LLM_MODEL in the environment to have an OpenAI-compatible model compose the final answer from retrieved passages. Without those variables the chatbot answers extractively from the knowledge base, which is free, private and works offline.",
+  "title": "Optional LLM mode"
+ },
+ {
+  "id": "deploy",
+  "source": "README",
+  "tags": [
+   "deploy",
+   "docker",
+   "github pages",
+   "hosting"
+  ],
+  "text": "Deploy the frontend alone to GitHub Pages for a zero-cost demo with the built-in JavaScript knowledge engine, or run the full stack with Docker: docker build and docker run expose the FastAPI backend and serve the frontend from the same origin. Locally, uvicorn backend.app:app --reload starts everything on port 8000.",
+  "title": "Deployment"
+ },
+ {
+  "id": "privacy",
+  "source": "README",
+  "tags": [
+   "privacy",
+   "security",
+   "offline"
+  ],
+  "text": "In default mode nothing leaves the machine: retrieval and answer composition happen locally, conversation history is stored only in the browser local storage, and no tracking or analytics is included. User input is escaped before markdown rendering to prevent HTML injection.",
+  "title": "Privacy and safety"
+ },
+ {
+  "id": "ahmed",
+  "source": "profile",
+  "tags": [
+   "ahmed",
+   "author",
+   "engineer",
+   "telecom",
+   "cloud"
+  ],
+  "text": "Ahmed Farag is a Computer and Telecommunication Engineering student working across telecom, cloud, software and AI. His projects span distributed systems, payment ledgers, observability platforms and developer tooling, with a focus on production-grade engineering practices: tests, documentation, CI and clean architecture.",
+  "title": "About the author"
+ },
+ {
+  "id": "limits",
+  "source": "README",
+  "tags": [
+   "limitations",
+   "accuracy"
+  ],
+  "text": "Extractive TF-IDF answering is transparent and cited, but it cannot reason beyond the knowledge base. If retrieval confidence is low the chatbot says so instead of hallucinating, and suggests rephrasing or adding a document on the topic. Enabling the optional LLM improves fluency while keeping answers grounded in retrieved passages.",
+  "title": "Limitations"
+ },
+ {
+  "id": "services",
+  "title": "Ahmed services",
+  "source": "profile",
+  "tags": [
+   "services",
+   "خدمات",
+   "go",
+   "payment",
+   "web",
+   "cloud",
+   "ai"
+  ],
+  "text": "Ahmed offers Go payment systems and APIs, full-stack web apps and dashboards in TypeScript and Python, AWS and Google Cloud backends, AI and ML integration, automation and 3D games. Say start a project to compose an email."
+ },
+ {
+  "id": "pricing",
+  "title": "Pricing",
+  "source": "profile",
+  "tags": [
+   "price",
+   "pricing",
+   "سعر",
+   "بكام",
+   "rate"
+  ],
+  "text": "Ahmed's rate is 15 US dollars per hour on Freelancer. Fixed-price projects are quoted after a free discussion of scope and timeline, with daily updates and tested delivery."
+ },
+ {
+  "id": "contact",
+  "title": "Contact Ahmed",
+  "source": "profile",
+  "tags": [
+   "contact",
+   "تواصل",
+   "email",
+   "ايميل"
+  ],
+  "text": "Contact Ahmed Farag by email at ahmed.u.farag@gmail.com. Portfolio https://bashmohandes-ahmed.github.io/ GitHub https://github.com/bashmohandes-ahmed Freelancer https://www.freelancer.com/u/AhmedFarag123"
+ },
+ {
+  "id": "projects",
+  "title": "Ahmed projects",
+  "source": "profile",
+  "tags": [
+   "projects",
+   "مشاريع",
+   "hotel",
+   "payledger",
+   "ravens",
+   "campuscore",
+   "game"
+  ],
+  "text": "Top projects: Farag Hotel luxury booking platform in 79 languages, PayLedger double-entry payment ledger in Go, PulseMesh telemetry platform, Ravens Match Center, CampusCore student system, The Cars Game 3D driving game. 62 public GitHub repositories and 15 live deployments."
+ },
+ {
+  "id": "skills",
+  "title": "Ahmed skills",
+  "source": "profile",
+  "tags": [
+   "skills",
+   "مهارات",
+   "go",
+   "python",
+   "aws"
+  ],
+  "text": "Skills: Go, Python, C++, C, Java, TypeScript, JavaScript, FastAPI, AWS, Google Cloud, SQL, REST APIs, machine learning, telecom RAN RF and fiber optics. Arabic native, English fluent, German B2, French learning."
+ }
+]
