@@ -18,13 +18,20 @@ const KB = [
   text:"In default mode nothing leaves the machine: retrieval and answer composition happen locally, conversation history is stored only in the browser local storage, and no tracking or analytics is included. User input is escaped before markdown rendering to prevent HTML injection."},
  {id:"ahmed",title:"About the author",source:"profile",tags:"ahmed author engineer telecom cloud",
   text:"Ahmed Farag is a Computer and Telecommunication Engineering student working across telecom, cloud, software and AI. His projects span distributed systems, payment ledgers, observability platforms and developer tooling, with a focus on production-grade engineering practices: tests, documentation, CI and clean architecture."},
+ {id:"services",title:"Ahmed services",source:"profile",tags:"services خدمات go payment web cloud ai",
+  text:"Ahmed offers Go payment systems and APIs, full-stack web apps and dashboards in TypeScript and Python, AWS and Google Cloud backends, AI and ML integration, automation and 3D games. Say start a project to compose an email."},
+ {id:"pricing",title:"Pricing",source:"profile",tags:"price pricing سعر بكام rate",
+  text:"Ahmed's rate is 15 US dollars per hour on Freelancer. Fixed-price projects are quoted after a free discussion of scope and timeline, with daily updates and tested delivery."},
+ {id:"contact",title:"Contact Ahmed",source:"profile",tags:"contact تواصل email ايميل",
+  text:"Contact Ahmed Farag by email at ahmed.u.farag@gmail.com. Portfolio bashmohandes-ahmed.github.io, GitHub bashmohandes-ahmed, Freelancer AhmedFarag123."},
+ {id:"projects",title:"Ahmed projects",source:"profile",tags:"projects مشاريع hotel payledger ravens campuscore game",
+  text:"Top projects: Farag Hotel luxury booking platform in 79 languages, PayLedger double-entry payment ledger in Go, PulseMesh telemetry platform, Ravens Match Center, CampusCore student system, The Cars Game 3D driving game. 62 public GitHub repositories and 15 live deployments."},
  {id:"limits",title:"Limitations",source:"README",tags:"limitations accuracy",
   text:"Extractive TF-IDF answering is transparent and cited, but it cannot reason beyond the knowledge base. If retrieval confidence is low the chatbot says so instead of hallucinating, and suggests rephrasing or adding a document on the topic. Enabling the optional LLM improves fluency while keeping answers grounded in retrieved passages."},
 ];
-const SUGGESTIONS = ["How does the RAG engine work?","How do I add my own documents?",
-  "How do I deploy this?","Is an LLM API key required?","Who built this?","What are the limitations?"];
+const SUGGESTIONS = ["افتح جيت هاب","مين أحمد؟","بكام الشغل؟","Open the hotel","احسب 15*40","Download CV","What are his projects?","اكتب إيميل"];
 const STOP = new Set("a an the is are to of in on for with and or what how why when where who can you i me my do does please tell explain".split(" "));
-const tokenize = s => (s.toLowerCase().match(/[a-z0-9][a-z0-9_+\-.]*/g) || []).filter(t => t.length > 1 && !STOP.has(t));
+const tokenize = s => ChatEngine.tokens(s).filter(t => t.length > 1 && !STOP.has(t));
 
 /* --- TF-IDF index (mirrors backend/rag.py) --- */
 const IDF = (() => {
@@ -45,22 +52,49 @@ function search(query, topK = 3) {
   return KB.map((doc, i) => ({doc, score: [...q].reduce((s, [t, w]) => s + w * (DOC_VECS[i].get(t) || 0), 0)}))
     .filter(h => h.score >= 0.03).sort((a, b) => b.score - a.score).slice(0, topK);
 }
-function demoAnswer(message) {
-  if (/^(hi|hello|hey|salam)\b/i.test(message.trim()))
-    return {text:"Hello! I answer from a local knowledge base with **cited sources** — no API key needed. Ask about the architecture, deployment, adding documents, or the optional LLM mode.", sources:[], confidence:1};
-  const hits = search(message);
-  if (!hits.length || hits[0].score < 0.08)
-    return {text:"I could not find that in my knowledge base, so I will not guess. Try rephrasing, or run the backend and add a document via `POST /api/documents`.", sources:hits, confidence:hits[0]?.score || 0};
+function demoAnswer(message, history = []) {
+  const found = ChatEngine.detect(message, history);
+  if (found) return {text:found.answer, sources:[], confidence:found.confidence, action:found.action, intent:found.intent};
+  const hits = search(ChatEngine.expandQuery(message));
+  if (!hits.length || hits[0].score < 0.08) {
+    const c = ChatEngine.clarify(message);
+    return {text:c.answer, sources:hits.map(h => ({title:h.doc.title, score:h.score})), confidence:c.confidence, intent:"clarify"};
+  }
   const terms = new Set(tokenize(message)), picked = [];
   for (const {doc} of hits) {
-    const sentences = doc.text.split(/(?<=[.!?])\s+/).filter(s => s.length > 25)
+    const sentences = doc.text.split(/(?<=[.!?])\s+/).filter(x => x.length > 25)
       .sort((a, b) => tokenize(b).filter(t => terms.has(t)).length - tokenize(a).filter(t => terms.has(t)).length);
-    for (const s of sentences.slice(0, 2)) if (!picked.includes(s)) picked.push(s);
+    for (const x of sentences.slice(0, 2)) if (!picked.includes(x)) picked.push(x);
     if (picked.length >= 4) break;
   }
   const cites = hits.map(h => `- **${h.doc.title}** (\`${h.doc.source}\`, relevance ${h.score.toFixed(2)})`).join("\n");
   return {text:`${picked.slice(0, 4).join(" ")}\n\n**Sources**\n${cites}`,
           sources:hits.map(h => ({title:h.doc.title, score:h.score})), confidence:hits[0].score};
+}
+
+/* --- Actions: the chatbot DOES what you ask --- */
+function executeAction(action) {
+  if (!action) return;
+  if (action.type === "open_url") window.open(action.url, "_blank", "noopener");
+  else if (action.type === "copy") navigator.clipboard?.writeText(action.text);
+  else if (action.type === "download") {
+    const a = document.createElement("a");
+    a.href = action.url; a.download = action.filename || ""; a.target = "_blank"; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  else if (action.type === "theme") {
+    const light = action.mode === "light" || (action.mode === "toggle" && !document.body.classList.contains("light"));
+    document.body.classList.toggle("light", light);
+    localStorage.setItem("chatbot.theme", light ? "light" : "dark");
+  }
+  else if (action.type === "clear_chat") $("clearBtn").click();
+  else if (action.type === "export_chat") $("exportBtn").click();
+  else if (action.type === "new_chat") $("newChat").click();
+  else if (action.type === "set_language") {
+    document.documentElement.lang = action.lang;
+    document.documentElement.dir = action.lang === "ar" ? "rtl" : "ltr";
+    localStorage.setItem("chatbot.lang", action.lang);
+  }
 }
 
 /* --- Markdown-lite (escape first: no HTML injection) --- */
@@ -140,10 +174,12 @@ async function streamAnswer(message, bubbleBody) {
         $("messages").scrollTop = $("messages").scrollHeight;
       }
       bubbleBody.classList.remove("cursor");
-      return {text: text.trim(), sources: meta.sources || [], confidence: meta.confidence};
+      executeAction(meta.action);
+      return {text: text.trim(), sources: meta.sources || [], confidence: meta.confidence, action: meta.action};
     } catch { liveBackend = false; setMode(); /* fall through to demo */ }
   }
-  const result = demoAnswer(message);
+  const result = demoAnswer(message, (active()?.messages || []).slice(0, -1));
+  executeAction(result.action);
   const words = result.text.split(" ");
   let shown = "";
   for (const word of words) {
@@ -197,6 +233,8 @@ $("exportBtn").onclick = () => {
   a.download = "conversation.md"; a.click(); URL.revokeObjectURL(a.href);
 };
 
+if (localStorage.getItem("chatbot.theme") === "light") document.body.classList.add("light");
+if (localStorage.getItem("chatbot.lang") === "ar") { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; }
 if (!store.conversations.length) newConversation(); else render();
 if (location.protocol.startsWith("http")) {
   fetch("api/health", {signal: AbortSignal.timeout(1500)})
