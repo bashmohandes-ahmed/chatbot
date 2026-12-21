@@ -12,6 +12,7 @@ import re
 import urllib.request
 from pathlib import Path
 
+from .intents import clarify, detect, expand_query
 from .rag import Document, Hit, TfidfIndex
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "knowledge.json"
@@ -45,29 +46,27 @@ class ChatService:
         message = (message or "").strip()
         if not message:
             return self._reply("Ask me something — try one of the suggested prompts.", [], 0.0)
-        if message.lower().strip("!?. ") in GREETINGS:
-            return self._reply(
-                "Hello! I answer from a local knowledge base with **cited sources** — "
-                "no API key needed. Ask about the architecture, deployment, adding "
-                "documents, or the optional LLM mode.",
-                [], 1.0,
-            )
-        hits = self.search(message)
+        found = detect(message, history or [])
+        if found:
+            return self._reply(found["answer"], [], found["confidence"],
+                               mode="intent", intent=found["intent"], action=found["action"])
+        hits = self.search(expand_query(message))
         if not hits or hits[0].score < 0.08:
-            return self._reply(
-                "I could not find that in my knowledge base, so I will not guess. "
-                "Try rephrasing, or add a document on the topic via `POST /api/documents`.",
-                hits, hits[0].score if hits else 0.0,
-            )
+            found = clarify(message)
+            return self._reply(found["answer"], hits, found["confidence"],
+                               mode="clarify", intent="clarify", action=None)
         llm_text = self._try_llm(message, hits, history or [])
         text = llm_text or self._extractive(message, hits)
         return self._reply(text, hits, hits[0].score, mode="llm" if llm_text else "extractive")
 
     @staticmethod
-    def _reply(text: str, hits: list[Hit], confidence: float, mode: str = "extractive") -> dict:
+    def _reply(text: str, hits: list[Hit], confidence: float, mode: str = "extractive",
+               intent: str | None = None, action: dict | None = None) -> dict:
         return {
             "answer": text,
             "mode": mode,
+            "intent": intent,
+            "action": action,
             "confidence": round(confidence, 4),
             "sources": [h.as_dict() for h in hits],
         }
